@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
       color_tone: "slate",
       memo: JSON.stringify({
         kind: "beneficiary",
-        maker: "V. Maljm",
+        maker: "E. Petrova",
         submitted: now,
         beneficiary: name.trim(),
         iban: iban.trim().toUpperCase(),

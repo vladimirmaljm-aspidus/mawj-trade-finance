@@ -1,16 +1,18 @@
 // Aspidus DMCC — Service Worker
 // Caches the app shell for offline use and installability.
 
-const CACHE_VERSION = "aspidus-v5-cbi";
+const CACHE_VERSION = "aspidus-v6-cbi";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/apple-touch-icon.png",
+  "/icons/icon-192.png?v=6",
+  "/icons/icon-512.png?v=6",
+  "/icons/apple-touch-icon.png?v=6",
   "/icons/cbi-logo-sm.png",
   "/icons/cbi-logo-full.png",
   "/icons/cbi-logo-white-sm.png",
+  "/icons/cbi-logo-white.png",
+  "/icons/cbi-symbol.png",
 ];
 
 // Install: pre-cache the app shell.

@@ -11,33 +11,33 @@ const ubuntu = Ubuntu({
 });
 
 export const metadata: Metadata = {
-  title: "CBI Mobile Banking",
+  title: "CBI Corporate Banking",
   description:
-    "CBI Mobile Banking — corporate banking & trade finance for authorized signatories. Manage liquidity, transfers, FX and cross-border payments.",
+    "CBI Corporate Banking — commercial banking, trade finance & treasury for authorized signatories. Manage liquidity, transfers, FX, cards and cross-border payments.",
   keywords: [
     "Commercial Bank International",
     "CBI",
-    "mobile banking",
+    "corporate banking",
     "trade finance",
     "corporate treasury",
     "UAE",
     "Dubai",
   ],
-  applicationName: "CBI",
+  applicationName: "CBI Corporate Banking",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "CBI",
+    statusBarStyle: "black-translucent",
+    title: "CBI Corporate",
   },
   formatDetection: { telephone: false, email: false, address: false },
   icons: {
     icon: [
-      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: "/icons/icon-32.png?v=6", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png?v=6", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png?v=6", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    apple: [{ url: "/icons/apple-touch-icon.png?v=6", sizes: "180x180" }],
   },
 };
 
@@ -58,9 +58,12 @@ export default function RootLayout({
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="CBI" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta name="apple-mobile-web-app-title" content="CBI Corporate" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=6" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=6" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=6" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=6" />
       </head>
       <body className={`${ubuntu.variable} antialiased bg-background text-foreground`}>
         {children}
