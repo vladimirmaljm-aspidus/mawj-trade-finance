@@ -60,10 +60,11 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="CBI Corporate" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=6" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=6" />
-        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=6" />
-        <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png?v=6" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon-v6.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-v6.png" />
+        <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192-v6.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192-v6.png" />
+        <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512-v6.png" />
       </head>
       <body className={`${ubuntu.variable} antialiased bg-background text-foreground`}>
         {children}

@@ -103,7 +103,11 @@ export type SubPageId =
   | "scheduled"
   | "cheques"
   | "beneficiaries"
-  | "statements";
+  | "statements"
+  | "payroll"
+  | "batch-payments"
+  | "branch-atm-internal"
+  | "support-ticket";
 
 /** Notification produced by GET /api/notifications (computed live). */
 export interface NotificationItem {

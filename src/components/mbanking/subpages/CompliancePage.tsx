@@ -9,6 +9,7 @@ import {
   Mail,
   TrendingDown,
   User,
+  Loader2,
 } from "lucide-react";
 import { SubPage } from "../SubPage";
 import { CbiRow, HexagonIcon } from "../cbi";
@@ -314,6 +315,8 @@ function DeadlineRow({
 }
 
 function DocumentRow({ doc }: { doc: ComplianceDocument }) {
+  const hydrate = useMbanking((s) => s.hydrate);
+  const [uploading, setUploading] = useState(false);
   const statusMap = {
     approved: { label: "Approved", color: "text-[#217A3B]" },
     submitted: { label: "Submitted", color: "text-[#1565C0]" },
@@ -322,6 +325,41 @@ function DocumentRow({ doc }: { doc: ComplianceDocument }) {
   } as const;
   const s = statusMap[doc.status] ?? statusMap.pending;
   const canUpload = doc.status === "pending" || doc.status === "rejected";
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) {
+      toast("File too large — maximum 10 MB.", "error");
+      return;
+    }
+    setUploading(true);
+    try {
+      const res = await fetch("/api/compliance/documents", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: doc.title,
+          doc_type: doc.category,
+          file_name: file.name,
+          file_size: file.size,
+          note: `Uploaded via mobile banking — ${file.name}`,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.error || "Upload failed.", "error");
+      } else {
+        toast(`${doc.title} uploaded successfully.`, "success");
+        hydrate();
+      }
+    } catch {
+      toast("Network error during upload.", "error");
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
 
   return (
     <div className="border-b border-[#E5E5E5] py-2.5 last:border-b-0">
@@ -354,13 +392,28 @@ function DocumentRow({ doc }: { doc: ComplianceDocument }) {
         </span>
       </div>
       {canUpload && (
-        <button
-          onClick={() => toast(`Upload: ${doc.title}`, "info")}
-          className="mt-1.5 ml-6 flex items-center gap-1 text-[10px] font-bold uppercase text-[#7A1F3D] active:opacity-70"
+        <label
+          className="mt-1.5 ml-6 flex w-fit cursor-pointer items-center gap-1 text-[10px] font-bold uppercase text-[#7A1F3D] active:opacity-70"
         >
-          <Upload className="h-3 w-3" strokeWidth={1.8} />
-          Upload
-        </button>
+          {uploading ? (
+            <span className="flex items-center gap-1">
+              <Loader2 className="h-3 w-3 animate-spin" strokeWidth={2} />
+              Uploading…
+            </span>
+          ) : (
+            <>
+              <Upload className="h-3 w-3" strokeWidth={1.8} />
+              Upload
+            </>
+          )}
+          <input
+            type="file"
+            className="hidden"
+            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+            onChange={handleUpload}
+            disabled={uploading}
+          />
+        </label>
       )}
     </div>
   );

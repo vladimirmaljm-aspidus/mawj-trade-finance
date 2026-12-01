@@ -158,49 +158,55 @@ export const useMbanking = create<MbankingState>((set, get) => ({
   },
 
   hydrate: async () => {
-    try {
-      const [data, compl, corp, work, notif] = await Promise.all([
-        api<{
-          profile: Profile;
-          accounts: Account[];
-          cards: CardInfo[];
-          beneficiaries: Beneficiary[];
-          fxRates: FxRate[];
-          transactions: Transaction[];
-          loginEvents: LoginEvent[];
-          balance: number;
-        }>(`/api/me?_=${Date.now()}`),
-        api<{ case: ComplianceCase | null }>(`/api/compliance?_=${Date.now()}`),
-        api<{
-          tradeInstruments: TradeInstrument[];
-          facilities: LoanFacility[];
-          deposits: Deposit[];
-        }>(`/api/corporate?_=${Date.now()}`),
-        api<{ workItems: Transaction[] }>(`/api/workbench?_=${Date.now()}`),
-        api<{ notifications: NotificationItem[] }>(`/api/notifications?_=${Date.now()}`),
-      ]);
-      set({
-        status: "authenticated",
-        profile: data.profile,
-        accounts: data.accounts,
-        cards: data.cards,
-        beneficiaries: data.beneficiaries,
-        fxRates: data.fxRates,
-        transactions: data.transactions,
-        loginEvents: data.loginEvents,
-        balance: data.balance,
-        complianceCase: compl.case,
-        tradeInstruments: corp.tradeInstruments,
-        facilities: corp.facilities,
-        deposits: corp.deposits,
-        workItems: work.workItems,
-        notifications: notif.notifications,
-        readNotificationIds: loadReadIds(),
-        lastError: null,
-      });
-    } catch (e) {
-      set({ status: "unauthenticated", lastError: (e as Error).message });
+    // Use allSettled so a single API failure doesn't block the whole hydration.
+    // The session cookie is already set — we just need whatever data is available.
+    const [dataR, complR, corpR, workR, notifR] = await Promise.allSettled([
+      api<{
+        profile: Profile;
+        accounts: Account[];
+        cards: CardInfo[];
+        beneficiaries: Beneficiary[];
+        fxRates: FxRate[];
+        transactions: Transaction[];
+        loginEvents: LoginEvent[];
+        balance: number;
+      }>(`/api/me?_=${Date.now()}`),
+      api<{ case: ComplianceCase | null }>(`/api/compliance?_=${Date.now()}`),
+      api<{
+        tradeInstruments: TradeInstrument[];
+        facilities: LoanFacility[];
+        deposits: Deposit[];
+      }>(`/api/corporate?_=${Date.now()}`),
+      api<{ workItems: Transaction[] }>(`/api/workbench?_=${Date.now()}`),
+      api<{ notifications: NotificationItem[] }>(`/api/notifications?_=${Date.now()}`),
+    ]);
+
+    // If the primary /api/me call failed, we can't show the dashboard.
+    if (dataR.status === "rejected") {
+      set({ status: "unauthenticated", lastError: dataR.reason?.message || "session_expired" });
+      return;
     }
+
+    const data = dataR.value;
+    set({
+      status: "authenticated",
+      profile: data.profile,
+      accounts: data.accounts,
+      cards: data.cards,
+      beneficiaries: data.beneficiaries,
+      fxRates: data.fxRates,
+      transactions: data.transactions,
+      loginEvents: data.loginEvents,
+      balance: data.balance,
+      complianceCase: complR.status === "fulfilled" ? complR.value.case : null,
+      tradeInstruments: corpR.status === "fulfilled" ? corpR.value.tradeInstruments : [],
+      facilities: corpR.status === "fulfilled" ? corpR.value.facilities : [],
+      deposits: corpR.status === "fulfilled" ? corpR.value.deposits : [],
+      workItems: workR.status === "fulfilled" ? workR.value.workItems : [],
+      notifications: notifR.status === "fulfilled" ? notifR.value.notifications : [],
+      readNotificationIds: loadReadIds(),
+      lastError: null,
+    });
   },
 
   refreshWorkbench: async () => {

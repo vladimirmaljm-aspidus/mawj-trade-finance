@@ -32,6 +32,9 @@ import { ScheduledPage } from "./subpages/ScheduledPage";
 import { ChequesPage } from "./subpages/ChequesPage";
 import { BeneficiariesPage } from "./subpages/BeneficiariesPage";
 import { StatementsPage } from "./subpages/StatementsPage";
+import { PayrollPage } from "./subpages/PayrollPage";
+import { BatchPaymentsPage } from "./subpages/BatchPaymentsPage";
+import { BranchAtmPage } from "./prelogin/BranchAtmPage";
 import type { TabId } from "@/lib/mbanking/types";
 
 const TAB_TITLES: Record<TabId, string> = {
@@ -160,6 +163,12 @@ function ActiveSubPage() {
       return <BeneficiariesPage />;
     case "statements":
       return <StatementsPage />;
+    case "payroll":
+      return <PayrollPage />;
+    case "batch-payments":
+      return <BatchPaymentsPage />;
+    case "branch-atm-internal":
+      return <BranchAtmPage />;
     default:
       return null;
   }

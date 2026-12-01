@@ -18,6 +18,8 @@ import {
   CalendarClock,
   BookOpen,
   Users,
+  UsersRound,
+  Layers,
 } from "lucide-react";
 import { useMbanking } from "@/lib/mbanking/store";
 import { useNav } from "../nav";
@@ -240,6 +242,16 @@ export function HomeTab() {
             label="Beneficiaries"
             icon={<Users className="h-8 w-8" strokeWidth={1.6} />}
             onClick={() => openSubPage("beneficiaries")}
+          />
+          <CbiTile
+            label="Payroll (WPS)"
+            icon={<UsersRound className="h-8 w-8" strokeWidth={1.6} />}
+            onClick={() => openSubPage("payroll")}
+          />
+          <CbiTile
+            label="Batch Payments"
+            icon={<Layers className="h-8 w-8" strokeWidth={1.6} />}
+            onClick={() => openSubPage("batch-payments")}
           />
           <CbiTile
             label="Manage My Account"

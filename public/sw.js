@@ -5,9 +5,9 @@ const CACHE_VERSION = "aspidus-v6-cbi";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/icons/icon-192.png?v=6",
-  "/icons/icon-512.png?v=6",
-  "/icons/apple-touch-icon.png?v=6",
+  "/icons/icon-192-v6.png",
+  "/icons/icon-512-v6.png",
+  "/icons/apple-touch-icon-v6.png",
   "/icons/cbi-logo-sm.png",
   "/icons/cbi-logo-full.png",
   "/icons/cbi-logo-white-sm.png",

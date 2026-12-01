@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { X, AlertTriangle } from "lucide-react";
+import { X, AlertTriangle, Loader2 } from "lucide-react";
 import type { CardInfo } from "@/lib/mbanking/types";
 import { formatEUR } from "@/lib/mbanking/format";
 import { toast } from "@/lib/mbanking/toast";
 import { cn } from "@/lib/utils";
 import { CbiButton } from "./cbi";
+import { useMbanking } from "@/lib/mbanking/store";
 
 interface Props {
   card: CardInfo;
@@ -15,13 +16,14 @@ interface Props {
 
 /**
  * Spending limits modal — flat white card, sharp corners, magenta header
- * strip. Shows daily/monthly limits and a simulated spend-so-far bar. Lets
- * the user adjust the daily limit (demo only — not persisted to the
- * backend in this version).
+ * strip. Shows daily/monthly limits and spend-so-far bar. Persists changes
+ * via PATCH /api/cards/[id]/limits.
  */
 export function SpendingLimitsModal({ card, onClose }: Props) {
+  const hydrate = useMbanking((s) => s.hydrate);
   const [daily, setDaily] = useState(card.daily_limit);
   const [monthly, setMonthly] = useState(card.monthly_limit);
+  const [saving, setSaving] = useState(false);
 
   // Simulated spend (in a real app this would come from the API).
   const spentToday = Math.round(card.daily_limit * 0.34);
@@ -30,9 +32,35 @@ export function SpendingLimitsModal({ card, onClose }: Props) {
   const dailyPct = Math.min(100, Math.round((spentToday / daily) * 100));
   const monthlyPct = Math.min(100, Math.round((spentMonth / monthly) * 100));
 
-  const save = () => {
-    toast("Limits updated (demo — not persisted).", "success");
-    onClose();
+  const save = async () => {
+    if (daily < 100 || monthly < 500) {
+      toast("Daily minimum €100, monthly minimum €500.", "error");
+      return;
+    }
+    if (monthly < daily) {
+      toast("Monthly limit cannot be lower than daily limit.", "error");
+      return;
+    }
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/cards/${card.id}/limits`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ daily_limit: daily, monthly_limit: monthly }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast(data.error || "Failed to update limits.", "error");
+      } else {
+        toast("Spending limits updated successfully.", "success");
+        hydrate();
+        onClose();
+      }
+    } catch {
+      toast("Network error — please try again.", "error");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -153,7 +181,16 @@ export function SpendingLimitsModal({ card, onClose }: Props) {
             </div>
           )}
 
-          <CbiButton onClick={save}>Save Limits</CbiButton>
+          <CbiButton onClick={save} disabled={saving}>
+            {saving ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
+                Saving…
+              </span>
+            ) : (
+              "Save Limits"
+            )}
+          </CbiButton>
         </div>
       </div>
     </div>

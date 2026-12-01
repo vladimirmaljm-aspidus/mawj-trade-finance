@@ -20,6 +20,8 @@ import {
   CalendarClock,
   BookOpen,
   Users,
+  UsersRound,
+  Layers,
 } from "lucide-react";
 import { CbiLogo, CbiFooter } from "./cbi";
 import { useNav } from "./nav";
@@ -72,6 +74,8 @@ export function CbiDrawer({
     { label: "Scheduled Transfers", icon: CalendarClock, go: goSubPage("scheduled") },
     { label: "Beneficiaries", icon: Users, go: goSubPage("beneficiaries") },
     { label: "Cheque Services", icon: BookOpen, go: goSubPage("cheques") },
+    { label: "Payroll (WPS)", icon: UsersRound, go: goSubPage("payroll") },
+    { label: "Batch Payments", icon: Layers, go: goSubPage("batch-payments") },
     { label: "Card Services", icon: CreditCard, go: goTab("cards") },
     { label: "Trade Finance", icon: Ship, go: goSubPage("trade-finance") },
     { label: "Financing", icon: Banknote, go: goSubPage("financing") },
