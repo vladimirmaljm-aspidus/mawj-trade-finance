@@ -62,11 +62,20 @@ export function HomeTab() {
     (w) => w.status === "Pending Approval"
   ).length;
 
-  // Funds blocked by compliance on the account matching the case currency.
-  const blockedFor = (currency: string): number =>
-    complianceCase && complianceCase.currency === currency
-      ? complianceCase.amount_blocked
-      : 0;
+  // Funds blocked by compliance — applies to ALL accounts (outgoing transfers
+  // suspended across the relationship). The blocked amount is denominated in
+  // the case currency (EUR) but the restriction is relationship-wide.
+  const blockedFor = (currency: string): { amount: number; currency: string } | null => {
+    if (!complianceCase) return null;
+    // Show the blocked amount on the account matching the case currency.
+    // For other currencies, return a zero-amount flag so the UI can render
+    // the "Outgoing suspended" badge without a money figure.
+    if (complianceCase.currency === currency) {
+      return { amount: complianceCase.amount_blocked, currency };
+    }
+    return { amount: 0, currency };
+  };
+  const isOutgoingSuspended = !!complianceCase;
 
   // Total indicative AED equivalent across all accounts.
   const totalAed = accounts.reduce(
@@ -111,7 +120,8 @@ export function HomeTab() {
         >
           {accounts.map((acc) => {
             const blocked = blockedFor(acc.currency);
-            const available = Math.max(0, acc.balance - blocked);
+            const blockedAmount = blocked ? blocked.amount : 0;
+            const available = Math.max(0, acc.balance - blockedAmount);
             return (
               <CbiAccountRow
                 key={acc.id}
@@ -124,11 +134,18 @@ export function HomeTab() {
                   value={fmt(available, acc.currency)}
                   currency={acc.currency}
                 />
-                {blocked > 0 && (
+                {blockedAmount > 0 && (
                   <CbiRow
                     label="Blocked Funds (Compliance)"
-                    value={fmt(blocked, acc.currency)}
+                    value={fmt(blockedAmount, acc.currency)}
                     currency={acc.currency}
+                    danger
+                  />
+                )}
+                {isOutgoingSuspended && blockedAmount === 0 && (
+                  <CbiRow
+                    label="Outgoing Transfers"
+                    value="Suspended"
                     danger
                   />
                 )}

@@ -25,8 +25,8 @@ import type { CardInfo } from "@/lib/mbanking/types";
 export function CardsTab() {
   const cards = useMbanking((s) => s.cards);
   const toggleCardFreeze = useMbanking((s) => s.toggleCardFreeze);
-  const physical = cards.find((c) => c.kind === "physical")!;
-  const virtual = cards.find((c) => c.kind === "virtual")!;
+  const physical = cards.find((c) => c.kind === "physical");
+  const virtual = cards.find((c) => c.kind === "virtual");
 
   const [limitsCard, setLimitsCard] = useState<CardInfo | null>(null);
   const [revealCard, setRevealCard] = useState<CardInfo | null>(null);
@@ -44,6 +44,17 @@ export function CardsTab() {
       toast("Identity verified. Card details revealed.", "success");
     }, 1200);
   };
+
+  if (!physical || !virtual) {
+    return (
+      <div className="fade-in flex flex-col gap-3 p-3 pb-5">
+        <CbiSectionTitle>Corporate Cards</CbiSectionTitle>
+        <div className="cbi-card flex h-40 items-center justify-center">
+          <p className="text-[12px] text-[#9E9E9E]">Loading cards…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fade-in flex flex-col gap-3 p-3 pb-5">
@@ -287,13 +298,6 @@ function RevealCardModal({
   revealed: boolean;
   onClose: () => void;
 }) {
-  // Demo: a simulated PIN derived from the card number (last 4 + middle 2).
-  const pin = `${card.number.replace(/\s/g, "").slice(-4)}`
-    .split("")
-    .map((d, i) => (i % 2 === 0 ? d : "•"))
-    .join("");
-  const cvv = card.number.replace(/\s/g, "").slice(-3);
-
   return (
     <div
       className="fixed inset-0 z-[85] flex items-center justify-center bg-[#000F32]/60 px-4"
@@ -333,12 +337,22 @@ function RevealCardModal({
           ) : revealed ? (
             <div className="flex flex-col">
               <DetailRow label="Card Number" value={card.number} mono />
-              <DetailRow label="PIN" value={pin} mono />
-              <DetailRow label="CVV" value={cvv} mono />
-              <DetailRow label="Expiry · Holder" value={`${card.exp} · ${card.holder}`} />
+              <DetailRow label="Expiry" value={card.exp} mono />
+              <DetailRow label="Card Holder" value={card.holder} />
+              <DetailRow label="Status" value={card.frozen ? "Frozen" : "Active"} />
+              <div className="mt-3 border border-[#E5E5E5] bg-[#F7F7F7] px-3 py-2.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#7F7F7F]">
+                  Security Notice
+                </p>
+                <p className="mt-1 text-[11.5px] leading-snug text-[#595959]">
+                  For your protection, the PIN and CVV are not displayed in the
+                  app. To retrieve your PIN, visit any CBI branch or ATM. The
+                  CVV is printed on the back of your physical card.
+                </p>
+              </div>
               <div className="mb-1 mt-3 flex items-center gap-2 border border-[#217A3B]/40 px-3 py-2 text-[11.5px] text-[#217A3B]">
                 <Check className="h-4 w-4 shrink-0" strokeWidth={2} />
-                Identity verified — details will hide when you close this.
+                Identity verified — session will close when you exit.
               </div>
             </div>
           ) : null}

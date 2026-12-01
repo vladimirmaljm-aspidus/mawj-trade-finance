@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TrendingUp, ArrowDownUp, ChevronDown, Check, X } from "lucide-react";
+import { TrendingUp, TrendingDown, ArrowDownUp, ChevronDown, Check, X, Loader2 } from "lucide-react";
 import { FX_META, type FxCode } from "@/lib/mbanking/data";
 import { useMbanking } from "@/lib/mbanking/store";
 import { toast } from "@/lib/mbanking/toast";
@@ -10,10 +10,14 @@ import { CbiButton, CbiSectionTitle } from "../cbi";
 
 export function FxTab() {
   const fxRates = useMbanking((s) => s.fxRates);
+  const accounts = useMbanking((s) => s.accounts);
+  const hydrate = useMbanking((s) => s.hydrate);
+  const complianceCase = useMbanking((s) => s.complianceCase);
   const [sell, setSell] = useState<FxCode>("EUR");
   const [buy, setBuy] = useState<FxCode>("AED");
   const [amount, setAmount] = useState("100,000");
   const [picker, setPicker] = useState<"sell" | "buy" | null>(null);
+  const [converting, setConverting] = useState(false);
 
   // Build a lookup of EUR-base rates from the API. Fall back to 1 if missing.
   const rateMap = useMemo(() => {
@@ -24,13 +28,37 @@ export function FxTab() {
     return m;
   }, [fxRates]);
 
+  // Build a lookup of change_pct per pair (EUR-base from API).
+  const changeMap = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const r of fxRates) {
+      if (r.base === "EUR") {
+        const cp = (r as { change_pct?: number }).change_pct;
+        m[r.quote] = typeof cp === "number" ? cp : 0;
+      }
+    }
+    return m;
+  }, [fxRates]);
+
   const rate = useMemo(
     () => (rateMap[buy] ?? 1) / (rateMap[sell] ?? 1),
     [buy, sell, rateMap]
   );
 
+  // Real change % for the current pair: (Δ_buy/rate_buy) − (Δ_sell/rate_sell),
+  // simplified to the buy-side change vs EUR.
+  const pairChange = useMemo(() => {
+    const cb = changeMap[buy] ?? 0;
+    const cs = changeMap[sell] ?? 0;
+    return cb - cs;
+  }, [buy, sell, changeMap]);
+
   const numericAmount = parseFloat(amount.replace(/,/g, "")) || 0;
   const converted = numericAmount * rate;
+
+  // Sell-currency account balance (for Max button).
+  const sellAccount = accounts.find((a) => a.currency === sell);
+  const sellBalance = sellAccount?.balance ?? 0;
 
   const swap = () => {
     setSell(buy);
@@ -72,9 +100,19 @@ export function FxTab() {
             {rate.toFixed(rate < 1 ? 5 : 4)} {buy}
           </p>
         </div>
-        <p className="flex items-center text-[12px] font-bold text-[#217A3B]">
-          <TrendingUp className="mr-1 h-4 w-4" strokeWidth={1.8} />
-          +0.12%
+        <p
+          className={cn(
+            "flex items-center text-[12px] font-bold",
+            pairChange >= 0 ? "text-[#217A3B]" : "text-[#82134C]"
+          )}
+        >
+          {pairChange >= 0 ? (
+            <TrendingUp className="mr-1 h-4 w-4" strokeWidth={1.8} />
+          ) : (
+            <TrendingDown className="mr-1 h-4 w-4" strokeWidth={1.8} />
+          )}
+          {pairChange >= 0 ? "+" : ""}
+          {pairChange.toFixed(2)}%
         </p>
       </div>
 
@@ -86,10 +124,18 @@ export function FxTab() {
         {/* Sell */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-[12px] text-[#7F7F7F]">You Sell</span>
+            <span className="text-[12px] text-[#7F7F7F]">
+              You Sell
+              {sellAccount && (
+                <span className="ml-1 text-[#9E9E9E]">
+                  (Bal: {sellBalance.toLocaleString("en-AE", { maximumFractionDigits: 2 })} {sell})
+                </span>
+              )}
+            </span>
             <button
-              onClick={() => setAmount(String(numericAmount))}
-              className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#1565C0] active:opacity-70"
+              onClick={() => sellBalance > 0 && setAmount(sellBalance.toLocaleString("en-AE", { maximumFractionDigits: 2 }))}
+              disabled={sellBalance <= 0}
+              className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#1565C0] active:opacity-70 disabled:opacity-40"
             >
               Max
             </button>
@@ -165,14 +211,62 @@ export function FxTab() {
 
         <div className="mt-4">
           <CbiButton
-            onClick={() =>
-              toast(
-                `Trade executed: ${amount} ${sell} → ${converted.toLocaleString("en-IE", { maximumFractionDigits: 2 })} ${buy}`,
-                "success"
-              )
-            }
+            onClick={async () => {
+              if (complianceCase) {
+                toast("Outgoing transfers suspended due to compliance review.", "error");
+                return;
+              }
+              if (numericAmount <= 0) {
+                toast("Enter an amount to convert.", "error");
+                return;
+              }
+              if (!sellAccount || numericAmount > sellAccount.balance) {
+                toast(`Insufficient ${sell} balance.`, "error");
+                return;
+              }
+              if (sell === buy) {
+                toast("Select two different currencies.", "error");
+                return;
+              }
+              setConverting(true);
+              try {
+                const res = await fetch("/api/fx/convert", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    sell_currency: sell,
+                    buy_currency: buy,
+                    amount: numericAmount,
+                    rate,
+                  }),
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                  toast(data.error || "Conversion failed.", "error");
+                } else {
+                  toast(
+                    `Converted ${numericAmount.toLocaleString("en-AE")} ${sell} → ${data.converted?.toLocaleString("en-AE", { maximumFractionDigits: 2 })} ${buy}`,
+                    "success"
+                  );
+                  setAmount("0");
+                  hydrate();
+                }
+              } catch {
+                toast("Network error during conversion.", "error");
+              } finally {
+                setConverting(false);
+              }
+            }}
+            disabled={converting}
           >
-            Convert
+            {converting ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2} />
+                Converting…
+              </span>
+            ) : (
+              "Convert"
+            )}
           </CbiButton>
         </div>
       </div>

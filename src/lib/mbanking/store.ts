@@ -59,7 +59,8 @@ interface MbankingState {
   markAllNotificationsRead: () => void;
   decideApproval: (
     id: string,
-    decision: "approve" | "reject"
+    decision: "approve" | "reject",
+    reason?: string
   ) => Promise<{ ok: boolean; note?: string; error?: string }>;
   requestApproval: (
     kind: "payment" | "beneficiary" | "chequebook" | "stopcheque",
@@ -250,11 +251,11 @@ export const useMbanking = create<MbankingState>((set, get) => ({
     set({ readNotificationIds: ids });
   },
 
-  decideApproval: async (id, decision) => {
+  decideApproval: async (id, decision, reason) => {
     try {
       const data = await api<{ ok: boolean; note?: string }>('/api/approvals', {
         method: 'PATCH',
-        body: JSON.stringify({ id, decision }),
+        body: JSON.stringify({ id, decision, note: reason }),
       });
       await get().refreshWorkbench();
       await get().refreshNotifications();
