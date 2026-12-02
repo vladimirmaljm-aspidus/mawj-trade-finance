@@ -77,7 +77,7 @@ function AppShell() {
     <>
       <div className="app-bg relative mx-auto flex min-h-screen w-full max-w-md flex-col overflow-x-hidden bg-[#F7F7F7] shadow-[0_0_30px_rgba(0,0,0,0.18)]">
         <CbiHeader
-          title={status === "authenticated" ? TAB_TITLES[tab] ?? "Mobile Banking" : "Mobile Banking"}
+          title={status === "authenticated" ? TAB_TITLES[tab] ?? "Corporate Banking" : "Corporate Banking"}
           onMenu={() => setDrawerOpen(true)}
         />
         {/* pb-40 keeps content clear of the fixed Install App banner (~120px) */}
@@ -176,10 +176,10 @@ function ActiveSubPage() {
 
 function SplashScreen() {
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-white">
+    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-white safe-top safe-bottom">
       <div className="flex flex-col items-center">
-        <CbiLogo height={44} />
-        <p className="mt-4 text-[13px] tracking-[0.1em] text-[#7F7F7F]">MOBILE BANKING</p>
+        <CbiLogo height={48} />
+        <p className="mt-4 text-[13px] tracking-[0.1em] text-[#7F7F7F]">CORPORATE BANKING</p>
         <div className="mt-6 h-[3px] w-[120px] overflow-hidden bg-[#E5E5E5]">
           <div className="cbi-footer-gradient h-full w-1/2 animate-pulse" />
         </div>

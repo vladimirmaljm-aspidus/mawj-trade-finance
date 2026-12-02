@@ -117,11 +117,15 @@ export function CbiDrawer({
             className="cbi-drawer-in flex h-full w-[80%] max-w-[320px] flex-col bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-        {/* Drawer brand header — pennant ribbon like the main header */}
-        <header className="cbi-header-gradient relative flex h-[64px] shrink-0 items-stretch">
-          <div className="relative flex w-[58%] items-center">
-            <div className="cbi-pennant relative flex h-full items-center bg-white pl-4">
-              <CbiLogo height={22} />
+        {/* Drawer brand header — pennant ribbon like the main header,
+            with safe-area-inset-top spacer so the notch doesn't cover it */}
+        <header className="cbi-header-gradient relative shrink-0">
+          <div className="h-safe-top w-full" />
+          <div className="relative flex h-[56px] items-stretch">
+            <div className="relative flex w-[58%] items-center">
+              <div className="cbi-pennant relative flex h-full items-center bg-white pl-4">
+                <CbiLogo height={26} />
+              </div>
             </div>
           </div>
         </header>

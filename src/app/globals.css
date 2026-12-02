@@ -88,6 +88,31 @@
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
   }
+  /* Safe-area-inset utilities for notched / Dynamic Island devices.
+     viewport-fit=cover means content renders under the notch — these
+     paddings push interactive chrome back into the safe zone. */
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+  /* Use the inset directly as margin/height offset for gradient bars that
+     must extend visually under the status bar (for the color wash) while
+     keeping their content below the notch. */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .h-safe-top {
+    height: env(safe-area-inset-top, 0px);
+  }
+  .h-safe-bottom {
+    height: env(safe-area-inset-bottom, 0px);
+  }
 }
 
 /* ============================================================

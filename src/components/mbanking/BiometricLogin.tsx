@@ -82,7 +82,7 @@ export function BiometricLogin({ onAuthenticated }: Props) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Invalid password.");
-      toast("Welcome to CBI Mobile Banking", "success");
+      toast("Welcome to CBI Corporate Banking", "success");
       onAuthenticated();
     } catch (err) {
       setError((err as Error).message);
@@ -121,7 +121,7 @@ export function BiometricLogin({ onAuthenticated }: Props) {
               : data.error || "Authentication failed."
           );
         }
-        toast("Welcome to CBI Mobile Banking", "success");
+        toast("Welcome to CBI Corporate Banking", "success");
         onAuthenticated();
       } else {
         const opts = await fetch("/api/biometric/register/options").then((r) => r.json());
@@ -173,7 +173,7 @@ export function BiometricLogin({ onAuthenticated }: Props) {
 
   return (
     <div className="fixed inset-0 z-[200] flex flex-col bg-[#F7F7F7]">
-      <CbiHeader title="Mobile Banking" />
+      <CbiHeader title="Corporate Banking" />
 
       <div className="hide-scrollbar flex-1 overflow-y-auto">
         {mode === "menu" && (

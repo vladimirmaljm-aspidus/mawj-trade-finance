@@ -74,11 +74,14 @@ export function InstallPrompt() {
 
   if (visible && deferred) {
     return (
-      <div className="aspidus-slide-up fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-md border border-[#D9D9D9] bg-white p-3 shadow-lg">
+      <div
+        className="aspidus-slide-up fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-md border border-[#D9D9D9] bg-white p-3 shadow-lg"
+        style={{ marginBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}
+      >
         <div className="flex items-center gap-3">
-          <img src="/icons/icon-192.png" alt="CBI" className="h-11 w-11 shrink-0 border border-[#D9D9D9]" />
+          <img src="/icons/icon-192-v6.png" alt="CBI" className="h-11 w-11 shrink-0 border border-[#D9D9D9]" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-[#595959]">Install CBI Mobile Banking</p>
+            <p className="text-[13px] font-bold text-[#595959]">Install CBI Corporate Banking</p>
             <p className="truncate text-[11.5px] text-[#7F7F7F]">
               Add to your home screen for a native app experience.
             </p>
@@ -119,11 +122,14 @@ export function InstallPrompt() {
 
   if (iosHint) {
     return (
-      <div className="aspidus-slide-up fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-md border border-[#D9D9D9] bg-white p-3 shadow-lg">
+      <div
+        className="aspidus-slide-up fixed inset-x-3 bottom-3 z-[90] mx-auto max-w-md border border-[#D9D9D9] bg-white p-3 shadow-lg"
+        style={{ marginBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}
+      >
         <div className="flex items-start gap-3">
-          <img src="/icons/icon-192.png" alt="CBI" className="h-11 w-11 shrink-0 border border-[#D9D9D9]" />
+          <img src="/icons/icon-192-v6.png" alt="CBI" className="h-11 w-11 shrink-0 border border-[#D9D9D9]" />
           <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-[#595959]">Install CBI Mobile Banking</p>
+            <p className="text-[13px] font-bold text-[#595959]">Install CBI Corporate Banking</p>
             <p className="text-[11.5px] text-[#7F7F7F]">
               Tap{" "}
               <span className="font-bold text-[#000F32]">

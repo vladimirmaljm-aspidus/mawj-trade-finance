@@ -69,6 +69,10 @@ export function CbiLogoWhite({ height = 24 }: { height?: number }) {
 }
 
 /* ---------- Gradient header with white pennant ribbon ---------- */
+/* On notched iPhones (viewport-fit=cover) the status bar area overlaps the
+   header. We add a safe-area-inset-top spacer that paints the gradient
+   under the notch (keeps the color wash) while pushing the actual header
+   chrome (menu/logo/title) below the notch into the safe zone. */
 export function CbiHeader({
   title,
   onMenu,
@@ -81,36 +85,40 @@ export function CbiHeader({
   right?: ReactNode;
 }) {
   return (
-    <header className="cbi-header-gradient relative flex h-[64px] shrink-0 items-stretch">
-      {/* Pennant ribbon (white, pointed right tip) */}
-      <div className="relative flex w-[58%] items-center">
-        <div className="cbi-pennant relative flex h-full items-center gap-3 bg-white pl-4">
-          {onBack ? (
-            <button
-              onClick={onBack}
-              className="flex h-9 w-9 items-center justify-center"
-              aria-label="Back"
-            >
-              <ChevronLeft className="h-6 w-6 text-[#000F32]" />
-            </button>
-          ) : (
-            <button
-              onClick={onMenu}
-              className="flex h-9 w-9 flex-col items-start justify-center gap-[4px]"
-              aria-label="Menu"
-            >
-              <span className="block h-[2.5px] w-[22px] bg-[#000F32]" />
-              <span className="block h-[2.5px] w-[22px] bg-[#000F32]" />
-              <span className="block h-[2.5px] w-[22px] bg-[#000F32]" />
-            </button>
-          )}
-          <CbiLogo height={22} />
+    <header className="cbi-header-gradient relative shrink-0">
+      {/* Safe-area spacer — renders the gradient behind the notch/status bar */}
+      <div className="h-safe-top w-full" />
+      <div className="relative flex h-[56px] items-stretch">
+        {/* Pennant ribbon (white, pointed right tip) */}
+        <div className="relative flex w-[58%] items-center">
+          <div className="cbi-pennant relative flex h-full items-center gap-3 bg-white pl-4">
+            {onBack ? (
+              <button
+                onClick={onBack}
+                className="flex h-9 w-9 items-center justify-center"
+                aria-label="Back"
+              >
+                <ChevronLeft className="h-6 w-6 text-[#000F32]" />
+              </button>
+            ) : (
+              <button
+                onClick={onMenu}
+                className="flex h-9 w-9 flex-col items-start justify-center gap-[4px]"
+                aria-label="Menu"
+              >
+                <span className="block h-[2.5px] w-[22px] bg-[#000F32]" />
+                <span className="block h-[2.5px] w-[22px] bg-[#000F32]" />
+                <span className="block h-[2.5px] w-[22px] bg-[#000F32]" />
+              </button>
+            )}
+            <CbiLogo height={26} />
+          </div>
         </div>
-      </div>
-      {/* Right-aligned screen title */}
-      <div className="ml-auto flex items-center gap-2 pr-4">
-        {right}
-        <h1 className="truncate text-[16px] font-normal leading-tight text-white">{title}</h1>
+        {/* Right-aligned screen title */}
+        <div className="ml-auto flex items-center gap-2 pr-4">
+          {right}
+          <h1 className="truncate text-[16px] font-normal leading-tight text-white">{title}</h1>
+        </div>
       </div>
     </header>
   );
@@ -143,8 +151,12 @@ export function CbiBackBar({
 /* ---------- Gradient copyright footer ---------- */
 export function CbiFooter({ note = "Copyright © 2021 CBI" }: { note?: string }) {
   return (
-    <footer className="cbi-footer-gradient flex h-[36px] shrink-0 items-center px-4">
-      <p className="text-[11px] text-white">{note}</p>
+    <footer className="cbi-footer-gradient flex shrink-0 flex-col">
+      <div className="flex h-[36px] items-center px-4">
+        <p className="text-[11px] text-white">{note}</p>
+      </div>
+      {/* Safe-area spacer — fills the home-indicator zone with the gradient */}
+      <div className="h-safe-bottom w-full" />
     </footer>
   );
 }
